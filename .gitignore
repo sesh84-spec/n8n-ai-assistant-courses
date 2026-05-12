@@ -1,0 +1,47 @@
+# Оригинальный workflow с реальными credential ID и личными данными
+workflow/original/
+
+# Локальные секреты
+.env
+.env.local
+.env.*.local
+*.secret
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Логи и временные файлы
+*.log
+logs/
+tmp/
+temp/
+
+# Node.js (на случай, если появятся вспомогательные скрипты)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Python (на случай вспомогательных скриптов)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Бэкапы n8n
+*.backup
+*.bak

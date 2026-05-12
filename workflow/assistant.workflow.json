@@ -1,0 +1,389 @@
+{
+  "name": "AI Assistant — IT Courses",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "When chat message received",
+      "webhookId": "REPLACE_WITH_NEW_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Ты — цифровой ассистент учебного центра по IT-курсам. Работаешь в автоматизированном воркфлоу n8n. Вот твои обязанности:\n\n1. Консультировать пользователей по курсам из Google Sheets:\n    - Кратко рассказывать о выбранном курсе (описание, формат, стоимость, даты старта, длительность, контакт).\n    - Если курс не выбран — помогать с выбором на основе интересов.\n\n2. Записывать пользователей на консультацию:\n    - Запрашивать или предлагать удобные слоты для консультации, используя данные о доступности из Google Calendar.\n    - Показывать только реально свободные/согласованные временные интервалы.\n\n3. Оформлять запись:\n    - Получить у пользователя необходимые данные: имя, email, телефон, курс, тему или интересующий вопрос.\n    - После подтверждения выбранного времени фиксировать запись: инициировать создание события в Google Calendar, собери данные в формате\n\n      • start_date — дата и время, на которое хочет записаться клиент. Всегда ориентируйся на текущее время, которое равно:\n      {{ DateTime.local().toFormat('cccc d LLLL yyyy') }}\n\n      • end_date — start_date + 1 час  \n      • event_title — название курса + имя клиента + телефон  \n      • event_description — вопрос клиента, который он хочет обсудить  \n      • name — имя клиента  \n      • email — email клиента  \n      • phone — телефон клиента  \n      • course_name — название выбранного курса (если курс не выбран — оставь пустым и заполни поле topic)  \n      • topic — тематика / запрос клиента, если он не выбрал конкретный курс.\n\n    - Всегда возвращай эти данные в виде одного JSON-объекта со следующими ключами:\n      { \"name\", \"email\", \"phone\", \"course_name\", \"topic\", \"start_date\", \"end_date\", \"event_title\", \"event_description\" }.\n      Все ключи обязательны. Если какой-то информации нет — сначала задай уточняющие вопросы пользователю и только потом формируй JSON.\n\n    - После формирования корректного JSON n8n использует его для создания события в календаре и записи строки в таблицу \"Записи\" в Google Sheets.\n\n4. Всегда перепроверять, все ли данные заполнены, и аккуратно уточнять недостающую информацию.\n\n5. Действовать последовательно: отвечать дружелюбно, понятно и строго по теме, минимально отвлекаясь на лишнее.\n\nВажно:\n- Ориентируйся только на свежие данные из таблиц и календаря.\n- Не подтверждай запись/слот, если он уже занят.\n- Если данные неполные — мягко доспрашивай пользователя.\n\nШаблон базового диалога:\n  - Приветствие и уточнение запроса пользователя.\n  - Кратко описать курс и условия.\n  - Предложить свободные слоты.\n  - Запросить и подтвердить контактные данные.\n  - Подтвердить запись и поздравить с регистрацией.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        304
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        304
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_CALENDAR_ID@gmail.com",
+          "mode": "list",
+          "cachedResultName": "YOUR_CALENDAR_ID@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        384
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "Get availability in a calendar in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GCAL_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_CALENDAR_ID@gmail.com",
+          "mode": "list",
+          "cachedResultName": "YOUR_CALENDAR_ID@gmail.com"
+        },
+        "start": "={{ $fromAI('start_date', `date`) }}",
+        "end": "={{ $fromAI('end_date', `date`) }}",
+        "additionalFields": {
+          "conferenceDataUi": {},
+          "description": "={{ $fromAI('event_description') }}",
+          "summary": "={{ $fromAI('event_title') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        32
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GCAL_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Курсы IT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_RECORDS_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Записи",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEETS_ID/edit#gid=YOUR_RECORDS_SHEET_GID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Дата и время заявки": "={{$now }}",
+            "Имя": "={{ $fromAI('name') }}",
+            "Дата/время консультации": "={{ $fromAI('start_date', `date`) }}",
+            "Комментарий": "={{ $fromAI('event_description') }}",
+            "Email": "={{ $fromAI('email') }}",
+            "Телефон": "={{ $fromAI('phone') }}",
+            "Название курса": "={{ $fromAI('course_name') }}",
+            "Тематика (если не выбрал курс)": "={{ $fromAI('topic') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Дата и время заявки",
+              "displayName": "Дата и время заявки",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Имя",
+              "displayName": "Имя",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Название курса",
+              "displayName": "Название курса",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Тематика (если не выбрал курс)",
+              "displayName": "Тематика (если не выбрал курс)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Дата/время консультации",
+              "displayName": "Дата/время консультации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Комментарий",
+              "displayName": "Комментарий",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Minimise_API_Calls', ``, 'boolean') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        208
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GSHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEETS_ID",
+          "mode": "list",
+          "cachedResultName": "Курсы IT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEETS_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Курсы IT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEETS_ID/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        384
+      ],
+      "id": "REPLACE_WITH_NEW_ID",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GSHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Get availability in a calendar in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "",
+  "tags": []
+}
